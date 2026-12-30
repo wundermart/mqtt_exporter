@@ -67,6 +67,9 @@ def dockerBuildAndPushTools() {
 
 pipeline {
     agent any
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
       environment {
         GC_KEY_CONTENT = ''
     }
@@ -83,12 +86,12 @@ pipeline {
                             GC_KEY_CONTENT = GC_KEY_CONTENT_PRE.bytes.encodeBase64().toString()
                             def secretYaml = generateYaml2()
                             writeFile(file: 'secret.yaml', text: secretYaml)
-                            sh("cat secret.yaml")
                             echo "Login to GCloud"
                             sh("gcloud auth activate-service-account --key-file=${GC_KEY}")
                             echo "Set Project name"
                             sh("gcloud container clusters get-credentials devops --region europe-west4 --project wundermart-erp-devops")
                             sh "kubectl apply -f secret.yaml"
+                            sh "rm -f secret.yaml"
                         }
                 }
             }
